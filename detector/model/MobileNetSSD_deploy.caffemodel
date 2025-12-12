@@ -1,0 +1,9 @@
+Placeholder for MobileNet-SSD Caffe model weights.
+
+Download the official "MobileNetSSD_deploy.caffemodel" binary file for the
+Caffe MobileNet-SSD model (e.g., from the original BVLC / OpenCV model zoo)
+and place the downloaded file here with the exact filename:
+
+MobileNetSSD_deploy.caffemodel
+
+Note: This is a large binary file and is not included in this template.
