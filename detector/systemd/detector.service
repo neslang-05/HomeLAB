@@ -1,0 +1,17 @@
+[Unit]
+Description=Home Lab Object Detection Server
+After=network.target
+
+[Service]
+Type=simple
+User=YOUR_USERNAME
+WorkingDirectory=/path/to/detector
+Environment="PATH=/path/to/detector/venv/bin"
+ExecStart=/path/to/detector/venv/bin/python app.py
+Restart=on-failure
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target

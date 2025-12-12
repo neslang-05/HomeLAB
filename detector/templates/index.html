@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Lab Detection Server</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 50%, #06b6d4 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: #ffffff;
+            box-shadow: 0 24px 48px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.05);
+            max-width: 1400px;
+            width: 100%;
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            padding: 24px 32px;
+            border-bottom: 3px solid #3b82f6;
+        }
+        .header h1 {
+            color: #ffffff;
+            font-size: 24px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .header-badge {
+            background: #3b82f6;
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .content {
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .main-content {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+        .left-panel {
+            flex: 1;
+            min-width: 0;
+        }
+        .right-panel {
+            flex: 0 0 auto;
+        }
+        .feed-container {
+            position: relative;
+            background: #000000;
+            overflow: hidden;
+            aspect-ratio: 4 / 3;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+            border: 2px solid #e2e8f0;
+        }
+        .feed-container img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+        }
+        .feed-overlay {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(10px);
+            color: #22c55e;
+            padding: 8px 14px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+            animation: pulse-live 2s infinite;
+        }
+        @keyframes pulse-live {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+        .controls-panel {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 2px solid #e2e8f0;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+        .controls-header {
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .control-group:last-child {
+            margin-bottom: 0;
+        }
+        .control-label {
+            color: #64748b;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .control-input {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .control-input select,
+        .control-input input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            color: #0f172a;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        .control-input select:focus,
+        .control-input input:focus {
+            outline: none;
+            border-color: #3b82f6;
+        }
+        .btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+        .btn:hover {
+            background: #2563eb;
+        }
+        .btn-secondary {
+            background: #64748b;
+        }
+        .btn-secondary:hover {
+            background: #475569;
+        }
+        .playback-controls {
+            background: #0f172a;
+            padding: 12px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            border-top: 2px solid #e2e8f0;
+        }
+        .playback-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .playback-btn:hover {
+            background: #2563eb;
+        }
+        .playback-btn:disabled {
+            background: #64748b;
+            cursor: not-allowed;
+            opacity: 0.5;
+        }
+        .timeline {
+            flex: 1;
+            height: 6px;
+            background: #334155;
+            position: relative;
+            cursor: pointer;
+        }
+        .timeline-progress {
+            height: 100%;
+            background: #3b82f6;
+            width: 0%;
+            transition: width 0.1s;
+        }
+        .playback-time {
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: 600;
+            min-width: 80px;
+            text-align: right;
+        }
+        .status-panel {
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            border: 2px solid #e2e8f0;
+            padding: 0;
+            overflow: hidden;
+        }
+        .status-header {
+            background: #0f172a;
+            color: white;
+            padding: 14px 20px;
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1px;
+            background: #cbd5e1;
+        }
+        .status-item {
+            background: white;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .status-label {
+            color: #64748b;
+            font-weight: 600;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .status-value {
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        .status-value.detected {
+            color: #ef4444;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .status-value.normal {
+            color: #22c55e;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+        }
+        .indicator.active {
+            background: #ef4444;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.2);
+            animation: pulse-alert 1.5s infinite;
+        }
+        .indicator.inactive {
+            background: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
+        }
+        @keyframes pulse-alert {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.7; }
+        }
+        .footer {
+            padding: 16px 32px;
+            background: #f8fafc;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .footer-text {
+            color: #64748b;
+            font-size: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .refresh-icon {
+            display: inline-block;
+            width: 14px;
+            height: 14px;
+            border: 2px solid #94a3b8;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .snapshot-btn {
+            background: #3b82f6;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .snapshot-btn:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+        
+        @media (min-width: 1024px) {
+            .main-content {
+                flex-direction: row;
+            }
+            .left-panel {
+                flex: 2;
+            }
+            .right-panel {
+                flex: 0 0 400px;
+            }
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .content {
+                padding: 16px;
+            }
+            .header {
+                padding: 16px 20px;
+            }
+            .header h1 {
+                font-size: 18px;
+            }
+            .status-grid {
+                grid-template-columns: 1fr;
+            }
+            .footer {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            .snapshot-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                    <circle cx="12" cy="13" r="4"></circle>
+                </svg>
+                Detection Server
+                <span class="header-badge">LIVE</span>
+            </h1>
+        </div>
+
+        <div class="content">
+            <div class="main-content">
+                <div class="left-panel">
+                    <div class="controls-panel">
+                        <div class="controls-header">Stream Controls</div>
+                        <div class="control-group">
+                            <span class="control-label">Resolution</span>
+                            <div class="control-input">
+                                <select id="resolution-select">
+                                    <option value="160x120">160×120 (Fastest)</option>
+                                    <option value="320x240" selected>320×240 (Default)</option>
+                                    <option value="640x480">640×480 (High)</option>
+                                    <option value="800x600">800×600 (HD)</option>
+                                    <option value="1280x720">1280×720 (720p)</option>
+                                </select>
+                                <button class="btn" onclick="applyResolution()">Apply</button>
+                            </div>
+                        </div>
+                        <div class="control-group">
+                            <span class="control-label">Buffer Playback</span>
+                            <div class="control-input">
+                                <button class="btn-secondary btn" onclick="loadBuffer()">Load Last 30s</button>
+                                <button class="btn-secondary btn" onclick="saveBuffer()">Save Buffer</button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="feed-container">
+                        <img id="stream" src="/video_feed" alt="Live Stream">
+                        <div class="feed-overlay">
+                            <span class="live-dot" id="live-indicator"></span>
+                            <span id="feed-status">LIVE FEED</span>
+                        </div>
+                    </div>
+                    
+                    <div class="playback-controls">
+                        <button class="playback-btn" id="play-btn" onclick="togglePlayback()" disabled>▶ Play</button>
+                        <button class="playback-btn" id="stop-btn" onclick="stopPlayback()" disabled>■ Stop</button>
+                        <button class="playback-btn" onclick="seekBackward()">⏪ -5s</button>
+                        <button class="playback-btn" onclick="seekForward()">⏩ +5s</button>
+                        <div class="timeline" id="timeline" onclick="seekTo(event)">
+                            <div class="timeline-progress" id="timeline-progress"></div>
+                        </div>
+                        <span class="playback-time" id="playback-time">0:00 / 0:00</span>
+                    </div>
+                </div>
+
+                <div class="right-panel">
+                    <div class="status-panel">
+                        <div class="status-header">Detection Status</div>
+                        <div class="status-grid">
+                            <div class="status-item">
+                                <span class="status-label">System Status</span>
+                                <span class="status-value normal">
+                                    <span class="indicator inactive" id="status-indicator"></span>
+                                    <span id="status-text">Monitoring</span>
+                                </span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Last Detection</span>
+                                <span class="status-value" id="last-detection">Never</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Detected Object</span>
+                                <span class="status-value" id="detection-class">—</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Confidence Level</span>
+                                <span class="status-value" id="detection-confidence">—</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Detection Count</span>
+                                <span class="status-value" id="detection-count">0</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">Resolution</span>
+                                <span class="status-value" id="current-resolution">320×240</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <div class="footer-text">
+                <span class="refresh-icon"></span>
+                Auto-refresh every 3 seconds
+            </div>
+            <button class="snapshot-btn" onclick="window.open('/snapshot', '_blank')">
+                📸 Snapshot
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let bufferFrames = [];
+        let currentFrame = 0;
+        let isPlaying = false;
+        let playbackInterval = null;
+        let isBufferMode = false;
+
+        function updateStatus() {
+            if (isBufferMode) return;
+            
+            fetch('/status')
+                .then(response => response.json())
+                .then(data => {
+                    const indicator = document.getElementById('status-indicator');
+                    const statusText = document.getElementById('status-text');
+                    const lastDetection = document.getElementById('last-detection');
+                    const detectionClass = document.getElementById('detection-class');
+                    const detectionConfidence = document.getElementById('detection-confidence');
+                    const detectionCount = document.getElementById('detection-count');
+
+                    if (data.detected) {
+                        indicator.className = 'indicator active';
+                        statusText.textContent = 'DETECTION ACTIVE';
+                        statusText.parentElement.className = 'status-value detected';
+                        detectionClass.textContent = data.class || '—';
+                        detectionConfidence.textContent = (data.confidence * 100).toFixed(1) + '%';
+                    } else {
+                        indicator.className = 'indicator inactive';
+                        statusText.textContent = 'Monitoring';
+                        statusText.parentElement.className = 'status-value normal';
+                        detectionClass.textContent = '—';
+                        detectionConfidence.textContent = '—';
+                    }
+
+                    lastDetection.textContent = data.timestamp || 'Never';
+                    detectionCount.textContent = data.count || 0;
+                })
+                .catch(error => console.error('Error fetching status:', error));
+        }
+
+        function applyResolution() {
+            const select = document.getElementById('resolution-select');
+            const resolution = select.value;
+            const [width, height] = resolution.split('x');
+            
+            localStorage.setItem('resolution', resolution);
+            document.getElementById('current-resolution').textContent = resolution.replace('x', '×');
+            
+            alert(`Resolution will be applied on server restart.\nPlease update .env with:\nWIDTH=${width}\nHEIGHT=${height}\nThen restart the server.`);
+        }
+
+        function loadBuffer() {
+            bufferFrames = [];
+            currentFrame = 0;
+            isBufferMode = true;
+            
+            document.getElementById('feed-status').textContent = 'LOADING BUFFER...';
+            document.getElementById('live-indicator').style.background = '#f59e0b';
+            
+            const interval = setInterval(() => {
+                fetch('/snapshot')
+                    .then(response => response.blob())
+                    .then(blob => {
+                        const url = URL.createObjectURL(blob);
+                        bufferFrames.push(url);
+                        
+                        if (bufferFrames.length >= 300) {
+                            clearInterval(interval);
+                            document.getElementById('feed-status').textContent = 'BUFFER READY';
+                            document.getElementById('play-btn').disabled = false;
+                            document.getElementById('stop-btn').disabled = false;
+                            alert('30-second buffer loaded. Click Play to review.');
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error loading buffer:', error);
+                        clearInterval(interval);
+                    });
+            }, 100);
+        }
+
+        function togglePlayback() {
+            if (bufferFrames.length === 0) return;
+            
+            isPlaying = !isPlaying;
+            const playBtn = document.getElementById('play-btn');
+            
+            if (isPlaying) {
+                playBtn.textContent = '⏸ Pause';
+                playbackInterval = setInterval(() => {
+                    if (currentFrame < bufferFrames.length) {
+                        document.getElementById('stream').src = bufferFrames[currentFrame];
+                        currentFrame++;
+                        updateTimeline();
+                    } else {
+                        stopPlayback();
+                    }
+                }, 100);
+            } else {
+                playBtn.textContent = '▶ Play';
+                clearInterval(playbackInterval);
+            }
+        }
+
+        function stopPlayback() {
+            isPlaying = false;
+            clearInterval(playbackInterval);
+            currentFrame = 0;
+            isBufferMode = false;
+            
+            document.getElementById('play-btn').textContent = '▶ Play';
+            document.getElementById('play-btn').disabled = true;
+            document.getElementById('stop-btn').disabled = true;
+            document.getElementById('stream').src = '/video_feed';
+            document.getElementById('feed-status').textContent = 'LIVE FEED';
+            document.getElementById('live-indicator').style.background = '#22c55e';
+            updateTimeline();
+            
+            bufferFrames.forEach(url => URL.revokeObjectURL(url));
+            bufferFrames = [];
+        }
+
+        function seekBackward() {
+            if (bufferFrames.length === 0) return;
+            currentFrame = Math.max(0, currentFrame - 50);
+            if (!isPlaying) {
+                document.getElementById('stream').src = bufferFrames[currentFrame];
+            }
+            updateTimeline();
+        }
+
+        function seekForward() {
+            if (bufferFrames.length === 0) return;
+            currentFrame = Math.min(bufferFrames.length - 1, currentFrame + 50);
+            if (!isPlaying) {
+                document.getElementById('stream').src = bufferFrames[currentFrame];
+            }
+            updateTimeline();
+        }
+
+        function seekTo(event) {
+            if (bufferFrames.length === 0) return;
+            
+            const timeline = document.getElementById('timeline');
+            const rect = timeline.getBoundingClientRect();
+            const x = event.clientX - rect.left;
+            const percent = x / rect.width;
+            
+            currentFrame = Math.floor(percent * bufferFrames.length);
+            document.getElementById('stream').src = bufferFrames[currentFrame];
+            updateTimeline();
+        }
+
+        function updateTimeline() {
+            if (bufferFrames.length === 0) {
+                document.getElementById('timeline-progress').style.width = '0%';
+                document.getElementById('playback-time').textContent = '0:00 / 0:00';
+                return;
+            }
+            
+            const percent = (currentFrame / bufferFrames.length) * 100;
+            document.getElementById('timeline-progress').style.width = percent + '%';
+            
+            const currentTime = Math.floor(currentFrame / 10);
+            const totalTime = Math.floor(bufferFrames.length / 10);
+            
+            const formatTime = (seconds) => {
+                const mins = Math.floor(seconds / 60);
+                const secs = seconds % 60;
+                return `${mins}:${secs.toString().padStart(2, '0')}`;
+            };
+            
+            document.getElementById('playback-time').textContent = 
+                `${formatTime(currentTime)} / ${formatTime(totalTime)}`;
+        }
+
+        function saveBuffer() {
+            if (bufferFrames.length === 0) {
+                alert('No buffer to save. Load buffer first.');
+                return;
+            }
+            alert('Buffer contains ' + bufferFrames.length + ' frames (~' + 
+                  Math.floor(bufferFrames.length / 10) + ' seconds).\n' +
+                  'This feature would export frames as video file.');
+        }
+
+        window.addEventListener('load', () => {
+            const savedResolution = localStorage.getItem('resolution');
+            if (savedResolution) {
+                document.getElementById('resolution-select').value = savedResolution;
+                document.getElementById('current-resolution').textContent = 
+                    savedResolution.replace('x', '×');
+            }
+        });
+
+        setInterval(updateStatus, 3000);
+        updateStatus();
+    </script>
+</body>
+</html>
